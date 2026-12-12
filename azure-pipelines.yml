@@ -4,16 +4,37 @@
 # https://aka.ms/yaml
 
 trigger:
-- main
+  - main
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
-steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+stages:
+  - stage: Build
+    jobs:
+      - job: BuildJob
+        steps:
+          - script: python --version
+            displayName: 'Checking Python Version'
 
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+  - stage: Run
+    dependsOn: Build
+    jobs:
+      - job: RunJob
+        steps:
+          - script: python helloworld.py
+            displayName: 'Running Hello World Script'
+
+  - stage: JavaBuild
+    dependsOn: Run
+    jobs:
+      - job: JavaBuildJob
+        steps:
+          - script: java --version
+            displayName: 'Checking Java Version'
+
+          - script: javac helloworld.java
+            displayName: 'Compiling Hello World Java Program'
+
+          - script: java helloworld
+            displayName: 'Running Hello World Java Program'
